@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>考研打卡 · 七月计划</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700;900&family=Noto+Sans+SC:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F6F1E7;
+    --paper-deep:#EFE7D6;
+    --line:#DCD0B6;
+    --ink:#232A3B;
+    --ink-soft:#5B5546;
+    --seal:#B23A2E;
+    --seal-deep:#8C2C22;
+    --math:#34548A;
+    --eng:#A6791F;
+    --che:#4F6B4D;
+    --rest:#8A8475;
+    --shadow: 0 1px 0 rgba(35,42,59,0.06);
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:
+      repeating-linear-gradient(transparent, transparent 27px, var(--line) 28px),
+      var(--paper);
+    font-family:"Noto Sans SC", sans-serif;
+    color:var(--ink);
+    padding-bottom:60px;
+  }
+  .wrap{max-width:480px;margin:0 auto;padding:18px 16px 0;}
+
+  /* header */
+  .topbar{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:14px;}
+  .brand{font-family:"Noto Serif SC",serif;font-weight:900;font-size:20px;letter-spacing:1px;}
+  .brand small{display:block;font-family:"Noto Sans SC";font-weight:400;font-size:11px;color:var(--ink-soft);letter-spacing:2px;margin-top:2px;}
+
+  .countdown{
+    background:var(--ink);
+    color:var(--paper);
+    border-radius:14px;
+    padding:16px 18px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom:18px;
+    position:relative;
+    overflow:hidden;
+  }
+  .countdown::after{
+    content:"";
+    position:absolute;right:-30px;top:-30px;width:100px;height:100px;
+    border:1.5px solid rgba(246,241,231,0.15);border-radius:50%;
+  }
+  .countdown .num{font-family:"JetBrains Mono",monospace;font-weight:700;font-size:34px;line-height:1;}
+  .countdown .num span{font-size:14px;font-weight:500;margin-left:4px;color:#D8CFB8;}
+  .countdown .label{font-size:11px;color:#C9C0A6;letter-spacing:1px;margin-top:4px;}
+  .countdown .date{text-align:right;font-size:12px;color:#C9C0A6;}
+  .countdown .date b{display:block;color:var(--paper);font-size:14px;font-weight:600;}
+
+  /* progress strip */
+  .month-progress{display:flex;align-items:center;gap:10px;margin-bottom:16px;font-size:12px;color:var(--ink-soft);}
+  .month-progress .bar{flex:1;height:6px;border-radius:3px;background:var(--paper-deep);overflow:hidden;}
+  .month-progress .bar i{display:block;height:100%;background:var(--seal);border-radius:3px;transition:width .3s;}
+
+  /* calendar */
+  .cal-head{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;font-size:11px;color:var(--ink-soft);margin-bottom:6px;}
+  .calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:18px;}
+  .day-cell{
+    aspect-ratio:1;
+    border-radius:10px;
+    background:#fff;
+    border:1px solid var(--line);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    cursor:pointer;
+    position:relative;
+    font-family:"JetBrains Mono",monospace;
+    font-weight:600;
+    font-size:13px;
+    color:var(--ink);
+    transition:transform .12s;
+  }
+  .day-cell.pad{visibility:hidden;}
+  .day-cell .ring{
+    position:absolute;inset:3px;border-radius:8px;border:2px solid transparent;pointer-events:none;
+  }
+  .day-cell.today{border-color:var(--seal);}
+  .day-cell.today .dotw{color:var(--seal);}
+  .day-cell.selected{background:var(--ink);color:var(--paper);}
+  .day-cell.done .ring{border-color:var(--seal);}
+  .day-cell .dot{position:absolute;bottom:4px;width:4px;height:4px;border-radius:50%;background:var(--seal);}
+  .day-cell:active{transform:scale(0.94);}
+
+  /* day panel */
+  .panel-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:10px;}
+  .panel-head h2{font-family:"Noto Serif SC",serif;font-size:18px;margin:0;}
+  .panel-head .pct{font-family:"JetBrains Mono",monospace;font-size:13px;color:var(--seal);font-weight:700;}
+
+  .slot{margin-bottom:14px;}
+  .slot-time{
+    display:flex;align-items:center;gap:8px;font-size:11px;color:var(--ink-soft);
+    margin-bottom:6px;letter-spacing:1px;text-transform:uppercase;
+    cursor:pointer;
+  }
+  .slot-time::before{content:"";width:14px;height:1px;background:var(--line);}
+  .slot-time .edit-icon{font-size:10px;color:var(--seal);opacity:0.7;text-transform:none;letter-spacing:0;}
+  .slot-time-input{
+    font-family:"JetBrains Mono",monospace;
+    font-size:11px;color:var(--ink);
+    background:#fff;border:1px solid var(--seal);border-radius:5px;
+    padding:3px 6px;letter-spacing:0.5px;
+    flex:1;outline:none;
+  }
+
+  .task{
+    display:flex;align-items:flex-start;gap:10px;
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:10px 12px;
+    margin-bottom:8px;
+    box-shadow:var(--shadow);
+    cursor:pointer;
+    position:relative;
+    overflow:hidden;
+  }
+  .task.done{background:#FBF8F1;}
+  .check{
+    flex:none;width:22px;height:22px;border-radius:50%;
+    border:1.6px solid var(--ink-soft);
+    margin-top:1px;
+    display:flex;align-items:center;justify-content:center;
+    position:relative;
+  }
+  .task.done .check{border-color:var(--seal);}
+  .stamp{
+    position:absolute;width:30px;height:30px;
+    border:2px solid var(--seal);border-radius:6px;
+    color:var(--seal);font-family:"Noto Serif SC",serif;font-weight:900;font-size:13px;
+    display:flex;align-items:center;justify-content:center;
+    transform:rotate(-12deg) scale(0);
+    opacity:0;
+    transition:transform .25s cubic-bezier(.34,1.56,.64,1), opacity .2s;
+    right:8px;top:50%;margin-top:-15px;
+    pointer-events:none;
+  }
+  .task.done .stamp{transform:rotate(-12deg) scale(1);opacity:0.9;}
+  .task-body{flex:1;}
+  .task-tag{
+    display:inline-block;font-size:10px;font-weight:700;padding:1px 7px;border-radius:5px;
+    color:#fff;margin-bottom:4px;letter-spacing:1px;
+  }
+  .tag-math{background:var(--math);}
+  .tag-eng{background:var(--eng);}
+  .tag-che{background:var(--che);}
+  .tag-rest{background:var(--rest);}
+  .task-text{font-size:13.5px;line-height:1.5;color:var(--ink);}
+  .task.done .task-text{color:var(--ink-soft);text-decoration:line-through;text-decoration-color:var(--seal);text-decoration-thickness:1.5px;}
+
+  .footer-note{
+    text-align:center;font-size:11px;color:var(--ink-soft);margin-top:24px;line-height:1.8;
+    border-top:1px dashed var(--line);padding-top:14px;
+  }
+
+  /* resource library */
+  .res-section{margin-top:22px;}
+  .res-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+  .res-head h2{font-family:"Noto Serif SC",serif;font-size:18px;margin:0;}
+  .res-add-btn{
+    border:1px solid var(--ink);background:var(--ink);color:var(--paper);
+    border-radius:8px;padding:6px 12px;font-size:12px;font-weight:600;cursor:pointer;
+  }
+  .res-add-btn.alt{background:#fff;color:var(--ink);}
+  .res-empty{
+    text-align:center;font-size:12px;color:var(--ink-soft);
+    border:1px dashed var(--line);border-radius:10px;padding:18px;
+  }
+  .res-item{
+    background:#fff;border:1px solid var(--line);border-radius:10px;
+    padding:10px 12px;margin-bottom:8px;box-shadow:var(--shadow);
+    position:relative;
+  }
+  .res-item .row1{display:flex;align-items:center;gap:8px;margin-bottom:5px;}
+  .res-item .res-title{font-size:13.5px;font-weight:600;flex:1;word-break:break-all;}
+  .res-item .res-del{
+    flex:none;border:none;background:none;color:var(--ink-soft);font-size:14px;cursor:pointer;padding:2px 4px;
+  }
+  .res-item .row2{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;}
+  .res-item a.res-link{
+    color:var(--seal);text-decoration:none;font-weight:600;
+    border-bottom:1px dashed var(--seal);
+  }
+  .res-pwd{
+    font-family:"JetBrains Mono",monospace;background:var(--paper-deep);
+    border-radius:5px;padding:1px 6px;color:var(--ink-soft);cursor:pointer;
+  }
+  .res-pwd:active{background:var(--line);}
+
+  .res-form{
+    background:#fff;border:1px solid var(--line);border-radius:10px;
+    padding:12px;margin-bottom:12px;display:none;
+  }
+  .res-form.open{display:block;}
+  .res-form input, .res-form select{
+    width:100%;box-sizing:border-box;font-family:"Noto Sans SC",sans-serif;
+    font-size:13px;border:1px solid var(--line);border-radius:7px;
+    padding:8px 10px;margin-bottom:8px;background:var(--paper);color:var(--ink);
+  }
+  .res-form .res-form-row{display:flex;gap:8px;}
+  .res-form .res-form-row > *{flex:1;}
+  .res-form-actions{display:flex;gap:8px;}
+  .res-form-actions button{
+    flex:1;border:none;border-radius:8px;padding:9px 0;font-size:13px;font-weight:600;cursor:pointer;
+  }
+  .res-form-actions .save{background:var(--seal);color:#fff;}
+  .res-form-actions .cancel{background:var(--paper-deep);color:var(--ink-soft);}
+
+  /* pomodoro button inside task */
+  .pomo-btn{
+    border:none;background:none;cursor:pointer;font-size:13px;
+    padding:0 4px;vertical-align:middle;line-height:1;
+    opacity:0.55;transition:opacity .15s, transform .15s;
+  }
+  .pomo-btn:active{transform:scale(0.85);}
+  .pomo-btn.active{opacity:1;}
+
+  /* floating pomodoro widget */
+  .fab{
+    position:fixed;right:18px;bottom:18px;
+    width:58px;height:58px;border-radius:50%;
+    background:var(--seal);color:#fff;
+    display:flex;align-items:center;justify-content:center;
+    flex-direction:column;
+    box-shadow:0 6px 16px rgba(178,58,46,0.35);
+    cursor:pointer;z-index:50;
+    font-family:"JetBrains Mono",monospace;
+    border:none;
+    transition:transform .15s;
+  }
+  .fab:active{transform:scale(0.93);}
+  .fab .fab-emoji{font-size:20px;line-height:1;}
+  .fab .fab-time{font-size:10px;font-weight:700;margin-top:1px;display:none;}
+  .fab.running .fab-emoji{display:none;}
+  .fab.running .fab-time{display:block;font-size:13px;}
+  .fab.running{animation:pulse 2s infinite;}
+  @keyframes pulse{
+    0%,100%{box-shadow:0 6px 16px rgba(178,58,46,0.35);}
+    50%{box-shadow:0 6px 22px rgba(178,58,46,0.6);}
+  }
+
+  .pomo-panel{
+    position:fixed;right:18px;bottom:86px;
+    width:240px;
+    background:var(--paper);
+    border:1px solid var(--line);
+    border-radius:16px;
+    padding:16px;
+    box-shadow:0 10px 30px rgba(35,42,59,0.18);
+    z-index:50;
+    display:none;
+  }
+  .pomo-panel.open{display:block;}
+  .pomo-panel .pomo-mode{
+    font-size:11px;letter-spacing:1px;color:var(--ink-soft);text-align:center;margin-bottom:4px;
+  }
+  .pomo-panel .pomo-mode b{color:var(--seal);}
+  .pomo-panel .pomo-focus{
+    font-size:11px;color:var(--ink-soft);text-align:center;margin-bottom:8px;
+    min-height:14px;
+  }
+  .pomo-panel .pomo-display{
+    font-family:"JetBrains Mono",monospace;font-weight:700;font-size:38px;
+    text-align:center;color:var(--ink);margin-bottom:12px;letter-spacing:1px;
+  }
+  .pomo-controls{display:flex;gap:8px;margin-bottom:12px;}
+  .pomo-controls button{
+    flex:1;padding:9px 0;border-radius:9px;border:1px solid var(--line);
+    background:#fff;font-size:12px;font-weight:600;cursor:pointer;color:var(--ink);
+  }
+  .pomo-controls button.primary{background:var(--ink);color:var(--paper);border-color:var(--ink);}
+  .pomo-switch{display:flex;gap:6px;margin-bottom:10px;}
+  .pomo-switch button{
+    flex:1;font-size:10px;padding:5px 0;border-radius:7px;border:1px solid var(--line);
+    background:#fff;cursor:pointer;color:var(--ink-soft);
+  }
+  .pomo-switch button.on{background:var(--che);color:#fff;border-color:var(--che);}
+  .pomo-count{text-align:center;font-size:11px;color:var(--ink-soft);}
+  .pomo-count b{color:var(--seal);font-family:"JetBrains Mono",monospace;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topbar">
+    <div class="brand">考研打卡<small>2026年12月 · 838化工原理 · 数二 · 英一</small></div>
+  </div>
+
+  <div class="countdown">
+    <div>
+      <div class="num" id="cdNum">--<span>天</span></div>
+      <div class="label">距 2026 考研初试</div>
+    </div>
+    <div class="date">考试日<b id="examDate">2026-12-19</b></div>
+  </div>
+
+  <div class="month-progress">
+    <span>七月完成度</span>
+    <div class="bar"><i id="monthBar" style="width:0%"></i></div>
+    <span id="monthPct">0%</span>
+  </div>
+
+  <div class="cal-head">
+    <span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span>
+  </div>
+  <div class="calendar" id="calendar"></div>
+
+  <div class="panel-head">
+    <h2 id="panelDate">7月1日</h2>
+    <span class="pct" id="panelPct">0%</span>
+  </div>
+  <div id="taskList"></div>
+
+  <div class="res-section">
+    <div class="res-head">
+      <h2>资料库</h2>
+      <button class="res-add-btn" id="resAddToggle">+ 添加资料</button>
+    </div>
+
+    <div class="res-form" id="resForm">
+      <input type="text" id="resTitle" placeholder="名称，例如：张宇基础30讲全程">
+      <input type="text" id="resUrl" placeholder="链接，例如百度网盘分享链接">
+      <div class="res-form-row">
+        <input type="text" id="resPwd" placeholder="提取码（选填）">
+        <select id="resTag">
+          <option value="math">数二</option>
+          <option value="eng">英语</option>
+          <option value="che">838</option>
+          <option value="rest">通用</option>
+        </select>
+      </div>
+      <div class="res-form-actions">
+        <button class="save" id="resSave" type="button">保存</button>
+        <button class="cancel" id="resCancel" type="button">取消</button>
+      </div>
+    </div>
+
+    <div id="resList"></div>
+  </div>
+
+  <div class="footer-note">
+    点击圆圈完成打卡，会盖上一枚小印章。点任务上的 🍅 可单独为它开番茄钟。<br>
+    数据仅保存在你的浏览器本地，不会上传。
+  </div>
+
+</div>
+
+<div class="pomo-panel" id="pomoPanel">
+  <div class="pomo-mode">当前模式：<b id="pomoModeLabel">专注</b></div>
+  <div class="pomo-focus" id="pomoFocusLabel"></div>
+  <div class="pomo-display" id="pomoDisplay">25:00</div>
+  <div class="pomo-switch">
+    <button id="modeWorkBtn" class="on" type="button">专注 25</button>
+    <button id="modeShortBtn" type="button">短休 5</button>
+    <button id="modeLongBtn" type="button">长休 15</button>
+  </div>
+  <div class="pomo-controls">
+    <button id="pomoToggleBtn" class="primary" type="button">开始</button>
+    <button id="pomoResetBtn" type="button">重置</button>
+  </div>
+  <div class="pomo-count">今日已完成番茄：<b id="pomoCount">0</b> 个</div>
+</div>
+
+<button class="fab" id="pomoFab" type="button">
+  <span class="fab-emoji">🍅</span>
+  <span class="fab-time" id="fabTime">25:00</span>
+</button>
+
+<script>
+const EXAM_DATE = new Date(2026,11,19); // 2026-12-19
+const YEAR = 2026, MONTH = 6; // July = index 6
+const STORAGE_KEY = "julyplan-2026-07";
+
+function pad(n){return n<10?"0"+n:""+n;}
+function dateStr(d){return `${YEAR}-${pad(MONTH+1)}-${pad(d)}`;}
+function daysInMonth(){return new Date(YEAR, MONTH+1, 0).getDate();}
+function dowMon0(d){ // Monday=0 ... Sunday=6
+  const js = new Date(YEAR,MONTH,d).getDay(); // Sun=0
+  return js===0?6:js-1;
+}
+
+function getBlock(d){
+  if(d<=14) return {math:"函数与极限、导数与微分、中值定理", che:"流体力学（流体静力学、管内流动、流量测量）"};
+  if(d<=21) return {math:"不定积分、定积分及其应用", che:"传热基础（热传导、对流换热）"};
+  return {math:"多元函数微分学、常微分方程", che:"传热进阶（换热器计算）与传质入门"};
+}
+
+function buildTasks(d){
+  const dow = dowMon0(d); // 0..6, 5=Sat,6=Sun
+  const b = getBlock(d);
+  if(dow===5){ // Saturday
+    return [
+      {time:"07:00 – 07:40 · 早晨", tag:"eng", tagName:"英语", text:"本周新词整体复习 + 默写检测，标出生词"},
+      {time:"08:30 – 11:30 · 上午", tag:"math", tagName:"数二", text:"本周数学错题本回顾，重做全部错题"},
+      {time:"14:00 – 17:00 · 下午", tag:"che", tagName:"838", text:`${b.che} · 本周内容复习，查漏补缺并补做课后题`},
+      {time:"19:00 – 20:00 · 晚上", tag:"rest", tagName:"复盘", text:"整理本周学习笔记，写一段学习小结"},
+    ];
+  }
+  if(dow===6){ // Sunday
+    return [
+      {time:"09:00 – 11:00 · 上午", tag:"math", tagName:"机动", text:"数学/838 自由刷题，针对本周薄弱点专项练习"},
+      {time:"14:00 – 17:00 · 下午", tag:"rest", tagName:"休息", text:"自由安排（休息 / 采购 / 运动），建议不超过半天"},
+      {time:"19:30 – 20:30 · 晚上", tag:"eng", tagName:"规划", text:"规划下周学习计划，预习下周英语词表"},
+    ];
+  }
+  // weekday
+  return [
+    {time:"06:30 – 07:10 · 早晨", tag:"eng", tagName:"英语", text:"背诵新词 40–50 个 + 滚动复习前日词表（墨墨 / 扇贝）"},
+    {time:"08:30 – 11:30 · 上午", tag:"math", tagName:"数二", text:`张宇基础班跟课：${b.math}，同步整理笔记`},
+    {time:"14:00 – 17:00 · 下午", tag:"math", tagName:"数二", text:`配套课后习题：${b.math}，错题整理入错题本`},
+    {time:"19:00 – 21:30 · 晚上", tag:"che", tagName:"838", text:`陈敏恒《化工原理》精读：${b.che}，完成章节课后题`},
+    {time:"21:30 – 22:00 · 睡前", tag:"eng", tagName:"英语", text:"精读真题阅读 1 篇，标注长难句语法结构"},
+  ];
+}
+
+let store = {}; // { "2026-07-01": { done:[0,1], times:{"2":"08:00 – 09:00 · 上午"} } }
+let selectedDay = 1;
+let editingIdx = null;
+
+function dayRecord(d){
+  const key = dateStr(d);
+  let rec = store[key];
+  if(!rec || Array.isArray(rec)){
+    rec = { done: Array.isArray(rec)?rec:[], times:{} };
+    store[key] = rec;
+  }
+  if(!rec.times) rec.times = {};
+  if(!rec.done) rec.done = [];
+  return rec;
+}
+
+async function loadStore(){
+  try{
+    const res = await window.storage.get(STORAGE_KEY, false);
+    store = res && res.value ? JSON.parse(res.value) : {};
+  }catch(e){
+    store = {};
+  }
+}
+async function saveStore(){
+  try{
+    await window.storage.set(STORAGE_KEY, JSON.stringify(store), false);
+  }catch(e){
+    console.error("save failed", e);
+  }
+}
+
+function dayCompletion(d){
+  const tasks = buildTasks(d);
+  const rec = dayRecord(d);
+  return {done: rec.done.length, total: tasks.length};
+}
+
+function renderCountdown(){
+  const today = new Date();
+  today.setHours(0,0,0,0);
+  const diff = Math.ceil((EXAM_DATE - today)/(1000*60*60*24));
+  document.getElementById("cdNum").innerHTML = diff + "<span>天</span>";
+}
+
+function renderMonthProgress(){
+  let totalAll=0, doneAll=0;
+  for(let d=1; d<=daysInMonth(); d++){
+    const {done,total} = dayCompletion(d);
+    totalAll+=total; doneAll+=done;
+  }
+  const pct = totalAll? Math.round(doneAll/totalAll*100):0;
+  document.getElementById("monthBar").style.width = pct+"%";
+  document.getElementById("monthPct").textContent = pct+"%";
+}
+
+function renderCalendar(){
+  const cal = document.getElementById("calendar");
+  cal.innerHTML = "";
+  const lead = dowMon0(1);
+  for(let i=0;i<lead;i++){
+    const pad_ = document.createElement("div");
+    pad_.className="day-cell pad";
+    cal.appendChild(pad_);
+  }
+  const now = new Date();
+  const todayMatches = now.getFullYear()===YEAR && now.getMonth()===MONTH;
+  for(let d=1; d<=daysInMonth(); d++){
+    const cell = document.createElement("div");
+    const {done,total} = dayCompletion(d);
+    const isToday = todayMatches && now.getDate()===d;
+    cell.className = "day-cell" + (done===total && total>0 ? " done":"") + (d===selectedDay?" selected":"") + (isToday?" today":"");
+    cell.innerHTML = `<div class="ring"></div><div class="dotw">${d}</div>` + (done>0 && done<total ? `<div class="dot"></div>`:"");
+    cell.addEventListener("click", ()=>{ selectedDay=d; renderAll(); });
+    cal.appendChild(cell);
+  }
+}
+
+function toggleTask(d, idx){
+  const rec = dayRecord(d);
+  const pos = rec.done.indexOf(idx);
+  if(pos>-1) rec.done.splice(pos,1);
+  else rec.done.push(idx);
+  saveStore();
+  renderAll();
+}
+
+function saveCustomTime(d, idx, value){
+  const rec = dayRecord(d);
+  if(value && value.trim()){
+    rec.times[idx] = value.trim();
+  }else{
+    delete rec.times[idx];
+  }
+  saveStore();
+  editingIdx = null;
+  renderAll();
+}
+
+function renderPanel(){
+  const d = selectedDay;
+  const tasks = buildTasks(d);
+  document.getElementById("panelDate").textContent = `7月${d}日 · ${["周一","周二","周三","周四","周五","周六","周日"][dowMon0(d)]}`;
+  const {done,total} = dayCompletion(d);
+  document.getElementById("panelPct").textContent = total? Math.round(done/total*100)+"%":"0%";
+
+  const rec = dayRecord(d);
+  const list = document.getElementById("taskList");
+  list.innerHTML = "";
+  tasks.forEach((t, idx)=>{
+    const isDone = rec.done.includes(idx);
+    const displayTime = rec.times[idx] || t.time;
+    const slot = document.createElement("div");
+    slot.className = "slot";
+
+    const timeRow = document.createElement("div");
+    timeRow.className = "slot-time";
+    if(editingIdx === idx){
+      timeRow.innerHTML = `<input class="slot-time-input" id="timeInput" value="${displayTime.replace(/"/g,'&quot;')}">`;
+      slot.appendChild(timeRow);
+      const taskEl = buildTaskEl(d, t, idx, isDone);
+      slot.appendChild(taskEl);
+      list.appendChild(slot);
+      const input = timeRow.querySelector("#timeInput");
+      input.focus();
+      input.select();
+      input.addEventListener("keydown",(e)=>{
+        if(e.key==="Enter") saveCustomTime(d, idx, input.value);
+        if(e.key==="Escape"){ editingIdx=null; renderAll(); }
+      });
+      input.addEventListener("blur", ()=> saveCustomTime(d, idx, input.value));
+    }else{
+      timeRow.innerHTML = `<span>${displayTime}</span><span class="edit-icon">✎ 改时间</span>`;
+      timeRow.addEventListener("click", ()=>{ editingIdx = idx; renderAll(); });
+      slot.appendChild(timeRow);
+      slot.appendChild(buildTaskEl(d, t, idx, isDone));
+      list.appendChild(slot);
+    }
+  });
+}
+
+function buildTaskEl(d, t, idx, isDone){
+  const el = document.createElement("div");
+  el.className = `task ${isDone?'done':''}`;
+  el.innerHTML = `
+    <div class="check"><div class="stamp">毕</div></div>
+    <div class="task-body">
+      <span class="task-tag tag-${t.tag}">${t.tagName}</span>
+      <button class="pomo-btn" type="button" title="为这项任务开始番茄钟">🍅</button>
+      <div class="task-text">${t.text}</div>
+    </div>
+  `;
+  el.querySelector(".task-body").addEventListener("click", (e)=> toggleTask(d, idx));
+  el.querySelector(".check").addEventListener("click", (e)=>{ e.stopPropagation(); toggleTask(d, idx); });
+  el.querySelector(".pomo-btn").addEventListener("click", (e)=>{
+    e.stopPropagation();
+    startFocusFor(t.text);
+  });
+  return el;
+}
+
+function renderAll(){
+  renderCalendar();
+  renderPanel();
+  renderMonthProgress();
+}
+
+/* ---------- Pomodoro Timer ---------- */
+const POMO_DURATIONS = { work:25*60, short:5*60, long:15*60 };
+const pomo = {
+  mode: "work",
+  remaining: POMO_DURATIONS.work,
+  running: false,
+  focusLabel: "",
+  intervalId: null,
+};
+let audioCtx = null;
+
+function realDateStr(d){
+  return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+}
+function todayPomoCount(){
+  if(!store.pomos) store.pomos = {};
+  return store.pomos[realDateStr(new Date())] || 0;
+}
+function incrementTodayPomoCount(){
+  if(!store.pomos) store.pomos = {};
+  const key = realDateStr(new Date());
+  store.pomos[key] = (store.pomos[key]||0) + 1;
+  saveStore();
+}
+
+function fmtClock(sec){
+  const m = Math.floor(sec/60), s = sec%60;
+  return pad(m) + ":" + pad(s);
+}
+
+function beep(){
+  try{
+    if(!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state === "suspended") audioCtx.resume();
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    o.connect(g); g.connect(audioCtx.destination);
+    o.frequency.value = 880;
+    g.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.18, audioCtx.currentTime+0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime+0.6);
+    o.start();
+    o.stop(audioCtx.currentTime+0.6);
+  }catch(e){}
+}
+
+function renderPomo(){
+  document.getElementById("pomoDisplay").textContent = fmtClock(pomo.remaining);
+  document.getElementById("fabTime").textContent = fmtClock(pomo.remaining);
+  document.getElementById("pomoModeLabel").textContent =
+    pomo.mode==="work" ? "专注" : pomo.mode==="short" ? "短休" : "长休";
+  document.getElementById("pomoFocusLabel").textContent = pomo.focusLabel ? "🍅 " + pomo.focusLabel : "";
+  document.getElementById("pomoToggleBtn").textContent = pomo.running ? "暂停" : "开始";
+  document.getElementById("pomoCount").textContent = todayPomoCount();
+  document.getElementById("modeWorkBtn").classList.toggle("on", pomo.mode==="work");
+  document.getElementById("modeShortBtn").classList.toggle("on", pomo.mode==="short");
+  document.getElementById("modeLongBtn").classList.toggle("on", pomo.mode==="long");
+  document.getElementById("pomoFab").classList.toggle("running", pomo.running);
+}
+
+function switchMode(mode){
+  pomo.mode = mode;
+  pomo.remaining = POMO_DURATIONS[mode];
+  pomo.running = false;
+  clearInterval(pomo.intervalId);
+  if(mode!=="work") pomo.focusLabel = "";
+  renderPomo();
+}
+
+function tickPomo(){
+  pomo.remaining--;
+  if(pomo.remaining <= 0){
+    clearInterval(pomo.intervalId);
+    pomo.running = false;
+    beep();
+    if(pomo.mode === "work"){
+      incrementTodayPomoCount();
+      switchMode("short");
+    }else{
+      switchMode("work");
+    }
+    renderPomo();
+    return;
+  }
+  renderPomo();
+}
+
+function startPomo(){
+  if(pomo.running) return;
+  pomo.running = true;
+  pomo.intervalId = setInterval(tickPomo, 1000);
+  renderPomo();
+}
+function pausePomo(){
+  pomo.running = false;
+  clearInterval(pomo.intervalId);
+  renderPomo();
+}
+function resetPomo(){
+  pausePomo();
+  pomo.remaining = POMO_DURATIONS[pomo.mode];
+  renderPomo();
+}
+function startFocusFor(label){
+  pausePomo();
+  pomo.mode = "work";
+  pomo.remaining = POMO_DURATIONS.work;
+  pomo.focusLabel = label;
+  document.getElementById("pomoPanel").classList.add("open");
+  startPomo();
+}
+
+document.getElementById("pomoFab").addEventListener("click", ()=>{
+  document.getElementById("pomoPanel").classList.toggle("open");
+});
+document.getElementById("pomoToggleBtn").addEventListener("click", ()=>{
+  pomo.running ? pausePomo() : startPomo();
+});
+document.getElementById("pomoResetBtn").addEventListener("click", resetPomo);
+document.getElementById("modeWorkBtn").addEventListener("click", ()=> switchMode("work"));
+document.getElementById("modeShortBtn").addEventListener("click", ()=> switchMode("short"));
+document.getElementById("modeLongBtn").addEventListener("click", ()=> switchMode("long"));
+
+/* ---------- Resource Library ---------- */
+const TAG_NAME = { math:"数二", eng:"英语", che:"838", rest:"通用" };
+
+function getResources(){
+  if(!store.resources) store.resources = [];
+  return store.resources;
+}
+
+function renderResources(){
+  const wrap = document.getElementById("resList");
+  const res = getResources();
+  if(res.length === 0){
+    wrap.innerHTML = `<div class="res-empty">还没有资料，点上方「+ 添加资料」放第一个链接</div>`;
+    return;
+  }
+  wrap.innerHTML = "";
+  res.slice().reverse().forEach(item=>{
+    const el = document.createElement("div");
+    el.className = "res-item";
+    el.innerHTML = `
+      <div class="row1">
+        <span class="task-tag tag-${item.tag}">${TAG_NAME[item.tag]||"通用"}</span>
+        <span class="res-title">${escapeHtml(item.title)}</span>
+        <button class="res-del" title="删除">✕</button>
+      </div>
+      <div class="row2">
+        <a class="res-link" href="${escapeAttr(item.url)}" target="_blank" rel="noopener">打开链接 ↗</a>
+        ${item.pwd ? `<span class="res-pwd" title="点击复制提取码">提取码 ${escapeHtml(item.pwd)}</span>` : ""}
+      </div>
+    `;
+    el.querySelector(".res-del").addEventListener("click", ()=> deleteResource(item.id));
+    const pwdEl = el.querySelector(".res-pwd");
+    if(pwdEl){
+      pwdEl.addEventListener("click", ()=>{
+        navigator.clipboard?.writeText(item.pwd).then(()=>{
+          pwdEl.textContent = "已复制";
+          setTimeout(()=>{ pwdEl.textContent = "提取码 " + item.pwd; }, 1200);
+        }).catch(()=>{});
+      });
+    }
+    wrap.appendChild(el);
+  });
+}
+
+function escapeHtml(s){
+  return (s||"").replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function escapeAttr(s){ return escapeHtml(s); }
+
+function addResource(){
+  const title = document.getElementById("resTitle").value.trim();
+  const url = document.getElementById("resUrl").value.trim();
+  const pwd = document.getElementById("resPwd").value.trim();
+  const tag = document.getElementById("resTag").value;
+  if(!title || !url){
+    alert("名称和链接都要填一下");
+    return;
+  }
+  getResources().push({ id: Date.now()+"", title, url, pwd, tag });
+  saveStore();
+  closeResForm();
+  renderResources();
+}
+
+function deleteResource(id){
+  store.resources = getResources().filter(r=>r.id!==id);
+  saveStore();
+  renderResources();
+}
+
+function openResForm(){
+  document.getElementById("resForm").classList.add("open");
+  document.getElementById("resTitle").value = "";
+  document.getElementById("resUrl").value = "";
+  document.getElementById("resPwd").value = "";
+  document.getElementById("resTag").value = "math";
+  document.getElementById("resTitle").focus();
+}
+function closeResForm(){
+  document.getElementById("resForm").classList.remove("open");
+}
+
+document.getElementById("resAddToggle").addEventListener("click", ()=>{
+  const form = document.getElementById("resForm");
+  form.classList.contains("open") ? closeResForm() : openResForm();
+});
+document.getElementById("resSave").addEventListener("click", addResource);
+document.getElementById("resCancel").addEventListener("click", closeResForm);
+
+(async function init(){
+  renderCountdown();
+  await loadStore();
+  renderAll();
+  renderPomo();
+  renderResources();
+})();
+</script>
+</body>
+</html>
